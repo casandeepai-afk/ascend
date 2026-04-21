@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#07070d"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <title>ASCEND — Hunter Fitness System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    html, body, #root { margin: 0; padding: 0; }
+    html, body { background: #07070d; color: #e9eaff; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    #root {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+    #loader {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      background: #07070d; color: #a78bff;
+      font-family: "Orbitron", monospace; font-size: 12px;
+      letter-spacing: 0.3em; z-index: 99;
+    }
+    #loader .pulse {
+      display: inline-block; animation: pulseDot 1.2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; text-shadow: 0 0 12px #a78bff; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader"><span class="pulse">◆ ASCEND · LOADING</span></div>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="components/primitives.jsx"></script>
+  <script type="text/babel" src="components/chrome.jsx"></script>
+  <script type="text/babel" src="components/dashboard.jsx"></script>
+  <script type="text/babel" src="components/workout.jsx"></script>
+  <script type="text/babel" src="components/levelup.jsx"></script>
+  <script type="text/babel" src="components/missions.jsx"></script>
+  <script type="text/babel" src="components/beast.jsx"></script>
+  <script type="text/babel" src="components/profile.jsx"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function App() {
+      const [screen, setScreen] = useState('home');
+      const [beast, setBeast] = useState(false);
+      const tab = (t) => {
+        if (t === 'beast') { setBeast(true); setScreen('beast'); }
+        else setScreen(t);
+      };
+      return (
+        <>
+          {screen === 'home'     && <DashboardScreen  beast={beast} onStart={() => setScreen('workout')} onBeast={() => { setBeast(true); setScreen('beast'); }} onTab={tab}/>}
+          {screen === 'workout'  && <WorkoutScreen    beast={beast} onTab={tab} onComplete={() => setScreen('levelup')}/>}
+          {screen === 'levelup'  && <LevelUpScreen    onContinue={() => setScreen('home')} onTab={tab}/>}
+          {screen === 'missions' && <MissionsScreen   beast={beast} onTab={tab}/>}
+          {screen === 'beast'    && <BeastModeScreen  onEngage={() => setScreen('workout')} onExit={() => { setBeast(false); setScreen('home'); }} onTab={tab}/>}
+          {screen === 'profile'  && <ProfileScreen    beast={beast} onTab={tab}/>}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+    const loader = document.getElementById('loader');
+    if (loader) loader.remove();
+  </script>
+</body>
+</html>
